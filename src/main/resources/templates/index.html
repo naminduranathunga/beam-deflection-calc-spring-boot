@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏗️ Mini Beam Deflector</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏗️ Mini Beam Deflector</h1>
+            <p class="subtitle">Simply Supported Beam Calculator</p>
+        </header>
+
+        <div class="content-wrapper">
+            <aside class="sidebar">
+                <h2>Input Parameters</h2>
+                <form th:action="@{/calculate}" method="post" id="beamForm">
+                    <div class="form-group">
+                        <label for="load">Load (N)</label>
+                        <input type="number" 
+                               id="load" 
+                               name="load" 
+                               th:value="${request.load}"
+                               step="0.01"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="length">Length (m)</label>
+                        <input type="number" 
+                               id="length" 
+                               name="length" 
+                               th:value="${request.length}"
+                               step="0.01"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="modulusOfElasticity">Modulus of Elasticity (GPa)</label>
+                        <input type="number" 
+                               id="modulusOfElasticity" 
+                               name="modulusOfElasticity" 
+                               th:value="${request.modulusOfElasticity}"
+                               step="0.1"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="momentOfInertia">Moment of Inertia (m⁴)</label>
+                        <input type="number" 
+                               id="momentOfInertia" 
+                               name="momentOfInertia" 
+                               th:value="${request.momentOfInertia}"
+                               step="0.000001"
+                               required>
+                    </div>
+
+                    <button type="submit" class="btn-calculate">Calculate</button>
+                </form>
+            </aside>
+
+            <main class="main-content">
+                <div class="result-card">
+                    <h2>Calculation Result</h2>
+                    
+                    <div class="metric">
+                        <label>Max Deflection</label>
+                        <div class="metric-value">
+                            <span th:text="${#numbers.formatDecimal(response.maxDeflection, 0, 6)}"></span> meters
+                        </div>
+                    </div>
+
+                    <div class="metric">
+                        <label>Deflection Limit (L/250)</label>
+                        <div class="metric-value">
+                            <span th:text="${#numbers.formatDecimal(response.deflectionLimit, 0, 6)}"></span> meters
+                        </div>
+                    </div>
+
+                    <div th:classappend="${response.withinLimits ? 'status-success' : 'status-warning'}" class="status-message">
+                        <span th:text="${response.statusMessage}">Status</span>
+                    </div>
+                </div>
+
+                <div class="formula-card">
+                    <h3>Formula</h3>
+                    <p class="formula">δ<sub>max</sub> = PL³/(48EI)</p>
+                    <div class="formula-vars">
+                        <p><strong>P:</strong> Force (Newtons)</p>
+                        <p><strong>L:</strong> Length (Meters)</p>
+                        <p><strong>E:</strong> Modulus of Elasticity (Pascal)</p>
+                        <p><strong>I:</strong> Moment of Inertia (m⁴)</p>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Auto-submit form on input change for instant feedback
+        document.getElementById('beamForm').addEventListener('input', function() {
+            // Optional: Add debounce for better performance
+            clearTimeout(this.submitTimeout);
+            this.submitTimeout = setTimeout(() => {
+                this.submit();
+            }, 500);
+        });
+    </script>
+</body>
+</html>
